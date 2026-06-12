@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/game/challenges.ts","./src/game/logic.test.ts","./src/game/logic.ts","./src/game/types.ts","./src/three/GameScene.tsx"],"errors":true,"version":"5.9.3"}
