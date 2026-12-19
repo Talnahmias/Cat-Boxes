@@ -195,6 +195,10 @@ function drawSprite(g, id, frame, x, y, scale, flip){
 // ---------- places (each one is its own room) ----------
 const PLACES = [
   {id:'cafe', emoji:'☕', name:'Bean There, Done That', tag:'Cozy café. Espresso yourself.', img:'/assets/cafe.webp', IW:1254, K:1.3, cs:6.4, W:1630, H:1630, floor:'planks', fc:'#2a1a14', spawn:[812,1313], bar:[340,318,672,52],
+    seats:[[298,563,0,120],[375,563,0,120],[830,563,0,120],[905,563,0,120],[298,682,0,0],[375,682,0,0],[830,682,0,0],[905,682,0,0],
+      [535,590,0,120],[672,590,0,120],[540,690,0,0],[657,690,0,0],[527,820,1,115],[683,820,-1,115],
+      [205,1010,1,37],[330,1010,-1,37],[905,1010,1,40],[1033,1010,-1,40],
+      [153,615,-1,60],[153,690,-1,60],[153,773,-1,60],[153,850,-1,60],[1040,600,1,110],[1180,600,-1,110],[1040,810,1,140],[1180,810,-1,140]],
     stations:[{icon:'☕', x:540, y:178, items:['coffee','tea','boba']}, {icon:'🧁', x:812, y:290, items:['cupcake','cake','croissant','donut']},
       {icon:'🥤', x:915, y:190, items:['milk','juice','shake']}, {icon:'🍦', x:950, y:290, items:['icecream','cookie']}, {icon:'🛎️', x:515, y:345, bell:true}],
     layers:'/assets/cafe_layers.webp', pad:4, blocks:[[40,40,206,132],[42,268,38,32],[84,175,178,118],[250,100,90,158],[286,328,30,18],[130,368,92,32],[76,452,96,42],[338,40,680,288],[336,362,668,110],[336,306,44,170],[1030,0,224,392],[40,462,92,518],[134,648,38,20],[134,722,38,20],[134,806,38,20],[134,882,38,20],[266,604,142,60],[272,704,130,24],[796,604,148,60],[802,704,136,24],[512,600,186,84],[516,708,182,34],[306,862,64,43],[830,862,76,43],[508,902,62,28],[572,908,68,32],[644,902,60,28],[176,1016,60,29],[246,1022,50,28],[304,1016,60,29],[874,1018,60,30],[946,1024,50,28],[1004,1018,62,30],[1000,488,214,214],[1000,700,214,242],[70,1092,76,38],[1110,1092,72,38],[148,1100,299,154],[805,1100,197,154],[445,1100,101,154],[704,1100,104,154],[545,1100,160,154],[0,950,62,304],[0,1132,150,122],[1196,940,58,314],[1150,1056,104,198],[1000,1135,254,119],[0,0,1254,40],[0,0,40,1254],[1214,0,40,1254]], occ:[[514,518,35,175,49,127,300],[1153,518,84,172,180,121,293],[1343,0,244,50,100,210,258],[458,518,270,214,54,134,346],[1447,518,110,288,128,116,400],[1335,518,68,378,110,120,494],[0,0,338,30,692,306,328],[662,308,336,306,670,172,472],[1122,673,131,595,44,74,668],[698,673,131,665,44,79,742],[744,673,131,749,44,79,826],[790,673,131,824,44,79,902],[565,518,260,542,154,124,664],[836,673,268,654,138,76,728],[721,518,790,542,160,124,664],[976,673,798,654,144,76,728],[1334,308,500,536,207,154,684],[504,673,510,650,192,94,742],[190,518,270,768,134,139,905],[326,518,804,768,130,139,905],[1009,518,503,810,71,122,930],[883,518,543,818,124,124,940],[1082,518,638,810,69,122,930],[362,673,170,938,70,109,1045],[109,673,215,940,107,112,1050],[434,673,300,938,68,109,1045],[218,673,868,938,70,112,1048],[0,673,915,938,107,116,1052],[290,673,1000,938,70,112,1048],[694,0,998,440,218,268,702],[914,0,998,694,218,253,942],[94,518,58,985,94,148,1130],[0,518,1096,980,92,153,1130],[162,308,148,1078,299,176,1254],[463,308,805,1078,197,176,1254],[1134,0,445,1034,101,220,1254],[1237,0,704,1042,104,212,1254],[0,308,545,1046,160,208,1254]],
@@ -364,6 +368,19 @@ function sfx(kind, who){
   else if (kind === 'catch') { tone(880, t, 0.08, V*0.7, 'triangle', 1320); tone(1320, t + 0.06, 0.1, V*0.5, 'triangle'); }
   else tone(700, t, 0.1, V*0.6, 'triangle', 950);
 }
+// ---------- seats: chairs, benches, couches, stools, and towels to lie on ----------
+function seatsOf(pl){
+  if (pl._seats) return pl._seats; const k = pl.K || 1, out = [];
+  if (pl.seats) for (const q of pl.seats) out.push({x:q[0]*k, y:q[1]*k, face:q[2], dz:q[3]*k});
+  for (const p of pl.props) {
+    if (p.t === 'bench') { out.push({x:p.x - 30, y:p.y - 22, face:0, dz:30}); out.push({x:p.x + 30, y:p.y - 22, face:0, dz:30}); }
+    else if (p.t === 'couch') { const w = p.w || 220, n = Math.max(2, Math.floor(w/90)); for (let i = 0; i < n; i++) out.push({x:p.x - w/2 + w*(i + 0.5)/n, y:p.y - 24, face:0, dz:30}); }
+    else if (p.t === 'towel') out.push({x:p.x, y:p.y, lie:true, face:0, dz:2});
+  }
+  return pl._seats = out;
+}
+function seatOf(p){ return p && p.seat != null && p.seat >= 0 ? seatsOf(place)[p.seat] : null; }
+function seatTaken(i){ if (me.seat === i) return true; for (const p of peers.values()) if (p.seat === i) return true; return false; }
 function inBar(x, y){ const b = place && place.bar; if (!b) return false; const k = place.K || 1; return x/k > b[0] && x/k < b[0]+b[2] && y/k > b[1] && y/k < b[1]+b[3]; }
 function placeFor(room){ return PLACES.find(p => p.id === room) || Object.assign({}, LOUNGE, {id:room, name:'#' + room}); }
 
@@ -528,7 +545,7 @@ let incoming = null;       // from id
 let localAn = null, localLevel = 0;
 let lastSent = 0, lastSentX = 0, lastSentY = 0;
 const items = new Map();   // things put down on tables and floors
-let pendingPick = null, pendingStation = null, pickerFor = null;
+let pendingPick = null, pendingStation = null, pickerFor = null, pendingSeat = null;
 
 // ---------- helpers ----------
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
@@ -628,6 +645,11 @@ function onMsg(m){
       if (MOVES[m.e]) { p.anim = {k:m.e, t0:performance.now()}; sfx(m.e === 'jump' ? 'boing' : m.e, m.id); }
       else { p.emote = {ch:EMOTES[m.e] || '✨', t0:performance.now()}; sfx(m.e === 'bell' ? 'ding' : 'emote', m.id); }
       break; }
+    case 'seat': {
+      if (m.id === myId) { me.seat = m.s; const st = seatOf(me); if (st) { me.x = st.x; me.y = st.y; target = null; } }
+      else { const p = peers.get(m.id); if (p) p.seat = m.s; }
+      break; }
+    case 'sitFail': if (me.stand) { me.x = me.stand.x; me.y = me.stand.y; } toast('Someone is already sitting there'); break;
     case 'itemAdd': items.set(m.it.id, m.it); break;
     case 'itemDel': items.delete(m.id); if (pendingPick === m.id) pendingPick = null; break;
     case 'giveFail': { const p = peers.get(m.to); toast(m.full ? (p ? p.name : 'They') + ' already has something in their hands' : 'Walk closer to give it'); break; }
@@ -858,6 +880,17 @@ function openSheet(){
 }
 function closeSheet(){ $('sheet').classList.add('hidden'); }
 $('bagBtn').onclick = () => $('sheet').classList.contains('hidden') ? openSheet() : closeSheet();
+function sitAt(i){
+  const st = seatsOf(place)[i]; if (!st) return;
+  if (seatTaken(i)) { toast('Someone is already sitting there'); return; }
+  if (Math.hypot(st.x - me.x, st.y - me.y) > 170) { pendingSeat = i; target = {x:st.x, y:st.y + 10}; return; }
+  pendingSeat = null; target = null; me.stand = {x:me.x, y:me.y}; send({t:'sit', s:i});
+}
+function standUp(){
+  if (!(me.seat >= 0)) return;
+  send({t:'sit', s:-1}); me.seat = -1;
+  if (me.stand) { me.x = me.stand.x; me.y = me.stand.y; }
+}
 function tryPick(){
   const it = items.get(pendingPick); if (!it || (me.hold && ITEMS[me.hold.k])) { pendingPick = null; return; }
   const d = Math.hypot(it.x - me.x, it.y - me.y);
@@ -908,7 +941,8 @@ cv.addEventListener('pointerdown', e => {
     if (me.hold && ITEMS[me.hold.k]) { toast('Your hands are full. Eat it or put it down ⬇️'); return; }
     pendingPick = it.id; target = {x:it.x, y:it.y}; tryPick(); return;
   }
-  closePop(); pendingStation = null; dragging = true; target = w;
+  if (!(me.seat >= 0)) { const ss = seatsOf(place); for (let i = 0; i < ss.length; i++) { const st = ss[i]; if (!seatTaken(i) && Math.hypot(st.x - w.x, st.y - 22*csf() - w.y) < 28*csf()) { closePop(); sitAt(i); return; } } }
+  closePop(); pendingStation = null; pendingSeat = null; dragging = true; target = w;
 });
 cv.addEventListener('pointermove', e => { if (dragging) target = screenToWorld(e.clientX, e.clientY); });
 addEventListener('pointerup', () => { dragging = false; });
@@ -942,6 +976,7 @@ function loop(now){
   if (vx || vy) target = null;
   else if (target) { const dx = target.x - me.x, dy = target.y - me.y, d = Math.hypot(dx, dy); if (d < 6) target = null; else { vx = dx/d; vy = dy/d; } }
   const n = Math.hypot(vx, vy);
+  if (n && me.seat >= 0) standUp();
   me.walking = !!n; if (vx < -0.1) me.face = true; else if (vx > 0.1) me.face = false;
   if (n) {
     const nx = clamp(me.x + vx/n*SPEED*dt, 30, W-30), ny = clamp(me.y + vy/n*SPEED*dt, 100, H-30);
@@ -951,6 +986,7 @@ function loop(now){
     if (!moved) { target = null; me.walking = false; }
   }
   if (pendingPick) tryPick();
+  if (pendingSeat != null) { const st = seatsOf(place)[pendingSeat]; if (!st) pendingSeat = null; else if (Math.hypot(st.x - me.x, st.y - me.y) < 170) sitAt(pendingSeat); else if (!target) { pendingSeat = null; toast('Walk a little closer'); } }
   if (pendingStation) { if (stReach(pendingStation)) useStation(pendingStation); else if (!target) { pendingStation = null; toast('Walk a little closer'); } }
   if (now - lastSent > 80 && (Math.abs(me.x-lastSentX) > 1 || Math.abs(me.y-lastSentY) > 1)) { send({t:'pos', x:Math.round(me.x), y:Math.round(me.y)}); lastSent = now; lastSentX = me.x; lastSentY = me.y; }
   // audio mix
@@ -997,13 +1033,18 @@ function draw(now){
   for (const p of place.props) if (!FLAT[p.t]) list.push({prop:p, y:p.y});
   if (place.occSprites) for (const o of place.occSprites) list.push({occ:o, y:o.base});
   for (const it of items.values()) list.push({item:it, y:itemDepth(it)});
-  for (const p of peers.values()) list.push({p, x:p.dx, y:p.dy, me:false});
-  list.push({p:me, x:me.x, y:me.y, me:true});
-  list.sort((a,b) => a.y - b.y);
+  const seatedAt = (p, isMe) => { const st = seatOf(p); return st ? {p, x:st.x, y:st.y + 36*csf(), key:st.y + st.dz, me:isMe} : null; };
+  for (const p of peers.values()) list.push(seatedAt(p, false) || {p, x:p.dx, y:p.dy, me:false});
+  list.push(seatedAt(me, true) || {p:me, x:me.x, y:me.y, me:true});
+  list.sort((a,b) => (a.key != null ? a.key : a.y) - (b.key != null ? b.key : b.y));
   for (const a of list) { if (a.occ) cx.drawImage(a.occ.c, a.occ.x, a.occ.y); else if (a.item) drawItem(a.item); else if (a.prop) PROP[a.prop.t](cx, a.prop, now); else drawAvatar(a, now); }
   for (const a of list) if (a.p) drawAvatarOverlay(a, now);
   // café stations: bobbing sticker icons, bigger when you can reach them
   for (const st of stationsOf()) { const p = stPos(st), near = stReach(st), b = Math.sin(now/380 + st.x)*5*csf(); drawEmoS(cx, st.icon, p.x, p.y + b, (near ? 30 : 24)*csf()); }
+  if (!(me.seat >= 0)) seatsOf(place).forEach((st, i) => {
+    if (seatTaken(i) || Math.hypot(st.x - me.x, st.y - me.y) > 300) return;
+    drawEmoS(cx, st.lie ? '🛌' : '🪑', st.x, st.y - 24*csf() + Math.sin(now/420 + i)*3*csf(), 15*csf());
+  });
   drawFlights(now);
   // call link on top
   if (me.call) { const p = peers.get(me.call); if (p) { cx.strokeStyle = '#b06bff'; cx.lineWidth = 3; cx.setLineDash([6,8]); cx.lineDashOffset = -now/40; cx.beginPath(); cx.moveTo(me.x,me.y-48*csf()); cx.lineTo(p.dx,p.dy-48*csf()); cx.stroke(); cx.setLineDash([]); } }
@@ -1017,8 +1058,9 @@ function drawAvatar(a, now){
   cx.globalAlpha = a.me ? 1 : 0.4 + 0.6*Math.max(audible, p.call ? 0 : 0.25);
   // ground glow while talking, shadow always
   if (talking) { const k = Math.min(1, lvl*8); cx.fillStyle = p.color + '66'; cx.beginPath(); cx.ellipse(a.x, a.y, (32 + 14*k)*f, (11 + 5*k)*f, 0, 0, 7); cx.fill(); }
-  const wet = place.zones.some(z => z.water && insideZone(z, a.x, a.y, 18));
-  const frame = p.walking && !wet ? (Math.floor(now/140) % 2 ? 1 : 2) : 0;
+  const seat = seatOf(p);
+  const wet = !seat && place.zones.some(z => z.water && insideZone(z, a.x, a.y, 18));
+  const frame = p.walking && !wet && !seat ? (Math.floor(now/140) % 2 ? 1 : 2) : 0;
   // jump / dance / spin
   const an = p.anim, at = an ? (now - an.t0)/MOVES[an.k] : 1; if (an && at >= 1) p.anim = null;
   let hop = 0, flip = !!p.face;
@@ -1027,8 +1069,18 @@ function drawAvatar(a, now){
     else if (an.k === 'dance') { a = Object.assign({}, a, {x:a.x + Math.sin(at*Math.PI*8)*6*f}); hop = Math.abs(Math.sin(at*Math.PI*8))*8*f; flip = Math.sin(at*Math.PI*4) > 0; }
     else if (an.k === 'spin') { flip = Math.floor(at*12) % 2 === 0; hop = Math.sin(at*Math.PI)*20*f; }
   }
+  if (seat && seat.face) flip = seat.face < 0;
   const bob = (p.walking ? 0 : (Math.sin(now/400 + a.x) > 0.6 ? 1 : 0)) + hop;
-  if (wet) {
+  if (seat && seat.lie) {
+    // lying down on a towel: the whole character turned on its side
+    cx.save(); cx.translate(seat.x, seat.y - hop); cx.rotate(-Math.PI/2); drawSprite(cx, p.char|0, 0, 0, 12*S, S, false); cx.restore();
+    p.handPos = {x:seat.x + 4*S, y:seat.y - 4*S, sz:8.5*S}; cx.globalAlpha = 1; return;
+  }
+  if (seat) {
+    // sitting: only the top half shows above the seat
+    cx.save(); cx.beginPath(); cx.rect(a.x - 14*S, a.y - 34*S - hop, 28*S, (seat.y + 3*S) - (a.y - 34*S - hop)); cx.clip();
+    drawSprite(cx, p.char|0, 0, a.x, a.y + 2 - bob, S, flip); cx.restore();
+  } else if (wet) {
     const wl = a.y - 30*f + Math.sin(now/500 + a.x)*2;
     cx.save(); cx.beginPath(); cx.rect(a.x-60*f, a.y-140*f, 120*f, wl - (a.y-140*f)); cx.clip();
     drawSprite(cx, p.char|0, frame, a.x, a.y + 2 - bob, S, flip); cx.restore();
