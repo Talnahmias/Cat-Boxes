@@ -46,6 +46,21 @@ details.priv summary{cursor:pointer;font-weight:700}
 #top{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:5}
 .pill{background:#1f1c30e6;backdrop-filter:blur(8px);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;pointer-events:auto}
 .pill small{color:var(--mute);font-weight:600}
+#nav{position:relative;display:flex;align-items:flex-end;justify-content:space-between;width:min(320px,calc(100% - 32px));height:64px;padding:0 22px 6px;border-radius:32px;pointer-events:auto;
+  background:linear-gradient(180deg,#2c2747f2,#1b1830f2);backdrop-filter:blur(12px);border:1px solid #ffffff1a;box-shadow:0 12px 34px #000a,inset 0 1px 0 #ffffff14}
+.nb{width:64px;height:58px;border-radius:20px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute);transition:transform .12s,color .12s}
+.nb .ic{font-size:26px;line-height:1;filter:drop-shadow(0 2px 2px #0006)}
+.nb small{font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+.nb:active{transform:scale(.9)}
+.nb.on{color:var(--ink)}.nb.on .ic{transform:translateY(-2px)}
+.nb.mic{position:absolute;left:50%;top:-24px;margin-left:-38px;width:76px;height:76px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#5df0b2,#1fae73);border:5px solid #1b1830;box-shadow:0 8px 22px #1fae7366,0 0 0 2px #ffffff22;color:#04281a}
+.nb.mic .ic{font-size:32px}
+.nb.mic.off{background:radial-gradient(circle at 35% 30%,#ff8a9a,#e0405a);box-shadow:0 8px 22px #e0405a66,0 0 0 2px #ffffff22}
+.nb.mic:active{transform:scale(.92)}
+#hand{position:fixed;right:14px;bottom:calc(104px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;z-index:5;pointer-events:none}
+.invite{width:100%;margin-top:10px;padding:12px;border-radius:14px;background:#2a2642;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.invite:active{transform:scale(.97);background:#3a3460}
 #bottom{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:12px;z-index:5;pointer-events:none}
 .round{pointer-events:auto;width:60px;height:60px;border-radius:50%;background:#2a2642;font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px #0006}
 .round.on{background:var(--bad)}
@@ -62,11 +77,11 @@ details.priv summary{cursor:pointer;font-weight:700}
 #modal .row{display:flex;gap:10px;margin-top:18px}
 #modal .row button{flex:1;padding:14px;border-radius:14px;font-weight:800;font-size:16px}
 .yes{background:var(--ok);color:#002a17}.no{background:#3a3656}
-#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;align-items:center;z-index:7;pointer-events:none}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;align-items:center;z-index:7;pointer-events:none}
 .toast{background:#000c;padding:8px 14px;border-radius:12px;font-size:14px;animation:fade 3.2s forwards}
 @keyframes fade{0%{opacity:0;transform:translateY(6px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
 #help{position:fixed;left:50%;transform:translateX(-50%);top:calc(60px + env(safe-area-inset-top));width:max-content;max-width:90vw;background:#000a;padding:6px 12px;border-radius:12px;color:var(--mute);font-size:13px;z-index:4;text-align:center;pointer-events:none;transition:opacity 1s}
-#sheet{position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9;background:#1f1c30f2;backdrop-filter:blur(8px);border-radius:22px;padding:10px;box-shadow:0 10px 40px #000a;max-height:40vh;overflow-y:auto;touch-action:auto;width:calc(100% - 24px);max-width:400px;margin:0 auto}
+#sheet{position:fixed;left:0;right:0;bottom:calc(98px + env(safe-area-inset-bottom));z-index:9;background:#1f1c30f2;backdrop-filter:blur(8px);border-radius:22px;padding:10px;box-shadow:0 10px 40px #000a;max-height:40vh;overflow-y:auto;touch-action:auto;width:calc(100% - 24px);max-width:400px;margin:0 auto}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .it{aspect-ratio:1;border-radius:16px;background:#2a2642;font-size:30px;display:flex;align-items:center;justify-content:center;line-height:1}
 .it:active,.pk:active{transform:scale(.86);background:#3a3460}
@@ -77,7 +92,7 @@ details.priv summary{cursor:pointer;font-weight:700}
 #handBtn{background:#fff8e8;font-size:36px;box-shadow:0 0 0 4px var(--acc),0 6px 20px #0006}
 #dropBtn{width:46px;height:46px;font-size:20px;align-self:center}
 #pop .gv{background:var(--ok);color:#002a17;margin-bottom:8px;font-size:17px}
-@media (max-width:440px){.round{width:52px;height:52px;font-size:22px}#bottom{gap:8px}#handBtn{font-size:30px}#dropBtn{width:42px;height:42px}}
+@media (max-width:440px){.round{width:56px;height:56px;font-size:22px}#handBtn{font-size:30px}#dropBtn{width:42px;height:42px}}
 #audiofix{position:fixed;inset:0;z-index:30;background:#000c;display:flex;align-items:center;justify-content:center}
 </style>
 </head>
@@ -108,13 +123,13 @@ details.priv summary{cursor:pointer;font-weight:700}
 </div>
 <div id="callbar" class="hidden"></div>
 <div id="help" class="hidden">Tap or drag to walk · tap the glowing icons to make treats · tap someone to give</div>
+<div id="hand"><button class="round hidden" id="dropBtn" title="Put it down">⬇️</button><button class="round hidden" id="handBtn" title="Eat">☕</button></div>
 <div id="bottom" class="hidden">
-  <button class="round hidden" id="handBtn" title="Eat">☕</button>
-  <button class="round hidden" id="dropBtn" title="Put it down">⬇️</button>
-  <button class="round" id="muteBtn" title="Mute">🎙️</button>
-  <button class="round" id="bagBtn" title="Play">🎒</button>
-  <button class="round" id="shareBtn" title="Invite">🔗</button>
-  <button class="round" id="leaveBtn" title="Change place">🗺️</button>
+  <nav id="nav">
+    <button class="nb" id="bagBtn" title="Play"><span class="ic">🎒</span><small>Play</small></button>
+    <button class="nb mic" id="muteBtn" title="Mute"><span class="ic">🎙️</span></button>
+    <button class="nb" id="leaveBtn" title="Change place"><span class="ic">🗺️</span><small>Places</small></button>
+  </nav>
 </div>
 <div id="pop" class="hidden"></div>
 <div id="sheet" class="hidden"></div>
@@ -841,10 +856,10 @@ function stopRing(){ clearInterval(ringTimer); ringTimer = null; }
 // ---------- controls ----------
 $('muteBtn').onclick = () => {
   muted = !muted; micTrack.enabled = !muted;
-  $('muteBtn').textContent = muted ? '🔇' : '🎙️'; $('muteBtn').classList.toggle('on', muted);
+  $('muteBtn').querySelector('.ic').textContent = muted ? '🔇' : '🎙️'; $('muteBtn').classList.toggle('off', muted);
   send({t:'mute', m:muted});
 };
-$('shareBtn').onclick = async () => {
+async function shareInvite(){
   const url = location.origin + '/?room=' + roomName;
   try { if (navigator.share) { await navigator.share({title:'Join me at ' + place.name + ' on Earshot', url}); return; } } catch { return; }
   try { await navigator.clipboard.writeText(url); toast('Invite link copied'); } catch { toast(url); }
@@ -877,10 +892,11 @@ function openSheet(){
   closePicker();
   const s = $('sheet'); let h = '<div class="grid">';
   for (const e of BAG) h += '<button class="it" data-e="' + e + '"><span class="stk">' + EMOTES[e] + '</span></button>';
-  s.innerHTML = h + '</div>'; s.classList.remove('hidden');
+  s.innerHTML = h + '</div><button class="invite" id="shareBtn">🔗 Invite someone here</button>'; s.classList.remove('hidden'); $('bagBtn').classList.add('on');
+  $('shareBtn').onclick = () => { closeSheet(); shareInvite(); };
   s.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { send({t:'emote', e:b.dataset.e}); closeSheet(); });
 }
-function closeSheet(){ $('sheet').classList.add('hidden'); }
+function closeSheet(){ $('sheet').classList.add('hidden'); $('bagBtn').classList.remove('on'); }
 $('bagBtn').onclick = () => $('sheet').classList.contains('hidden') ? openSheet() : closeSheet();
 function sitAt(i){
   const st = seatsOf(place)[i]; if (!st) return;
