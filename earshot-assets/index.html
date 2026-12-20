@@ -167,17 +167,19 @@ const UPPER = ['...oottttttoo...','..otttttttttto..','..otTttttttTto..','..otTtt
 const BODIES = {
   pants: { top: UPPER.concat(['..oooppppppooo..','....oppppppo....','....oppooppo....','....oppooppo....']),
            idle:['....oPpooPpo....','...offfoofffo...','...oooo..oooo...'],
-           walk:['...offfooPpo....','...oooo.offfo...','.........oooo...'] },
+           walk:['...offfooPpo....','...oooo.offfo...','.........oooo...'],
+           sit:['..oooppppppooo..','..oppppppppppo..','..oPPppooppPPo..','...oppo..oppo...','...oppo..oppo...','..offfo..offfo..','..ooooo..ooooo..'] },
   skirt: { top: UPPER.concat(['..ookkkkkkkkoo..','..okkkkkkkkkko..','..oKkkkkkkkkKo..','..oooooooooooo..']),
            idle:['....ossoosso....','...offfoofffo...','...oooo..oooo...'],
-           walk:['...offfoosso....','...oooo.offfo...','.........oooo...'] },
+           walk:['...offfoosso....','...oooo.offfo...','.........oooo...'],
+           sit:['..ookkkkkkkkoo..','.okkkkkkkkkkkko.','.oKkkkkkkkkkkKo.','..oooooooooooo..','...osso..osso...','..offfo..offfo..','..ooooo..ooooo..'] },
 };
 function shade(hex, f){ const n = parseInt(hex.slice(1),16); let r=n>>16, g=(n>>8)&255, b=n&255; const m = v => Math.max(0,Math.min(255,Math.round(f<1? v*f : v+(255-v)*(f-1)))); return '#'+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,'0')).join(''); }
 const SPRITES = CHARS.map(c => {
   const pal = {o:'#1a1020', h:c.hc, H:shade(c.hc,1.35), s:c.skin, S:shade(c.skin,0.82), m:'#9c3d3d', c:'#f2948f', t:c.top, T:shade(c.top,0.8), p:c.bot, P:shade(c.bot,0.75), k:c.bot, K:shade(c.bot,0.75), f:c.shoe, a:c.acc, w:'#ffffff'};
   const B = BODIES[c.body];
-  const frames = [B.idle, B.walk, B.walk.map(r => [...r].reverse().join(''))].map(legs => {
-    const rows = HEADS[c.hair].concat(B.top, legs);
+  const frames = [B.idle, B.walk, B.walk.map(r => [...r].reverse().join('')), null].map(legs => {
+    const rows = legs ? HEADS[c.hair].concat(B.top, legs) : HEADS[c.hair].concat(UPPER, B.sit);   // frame 3 = sitting
     const over = BACK[c.hair] || {};
     const cv = document.createElement('canvas'); cv.width = 16; cv.height = 24;
     const g = cv.getContext('2d');
@@ -195,9 +197,9 @@ function drawSprite(g, id, frame, x, y, scale, flip){
 // ---------- places (each one is its own room) ----------
 const PLACES = [
   {id:'cafe', emoji:'☕', name:'Bean There, Done That', tag:'Cozy café. Espresso yourself.', img:'/assets/cafe.webp', IW:1254, K:1.3, cs:6.4, W:1630, H:1630, floor:'planks', fc:'#2a1a14', spawn:[812,1313], bar:[340,318,672,52],
-    seats:[[298,563,0,120],[375,563,0,120],[830,563,0,120],[905,563,0,120],[298,682,0,0],[375,682,0,0],[830,682,0,0],[905,682,0,0],
-      [535,590,0,120],[672,590,0,120],[540,690,0,0],[657,690,0,0],[527,820,1,115],[683,820,-1,115],
-      [205,1010,1,37],[330,1010,-1,37],[905,1010,1,40],[1033,1010,-1,40],
+    seats:[[297,562,0,120],[380,562,0,120],[830,562,0,120],[905,562,0,120],[298,682,0,0],[375,682,0,0],[830,682,0,0],[905,682,0,0],
+      [538,603,0,110],[672,603,0,110],[545,688,0,0],[657,688,0,0],[530,866,1,65],[683,866,-1,65],
+      [208,1014,1,33],[330,1014,-1,33],[905,1014,1,36],[1033,1014,-1,36],
       [153,615,-1,60],[153,690,-1,60],[153,773,-1,60],[153,850,-1,60],[1040,600,1,110],[1180,600,-1,110],[1040,810,1,140],[1180,810,-1,140]],
     stations:[{icon:'☕', x:540, y:178, items:['coffee','tea','boba']}, {icon:'🧁', x:812, y:290, items:['cupcake','cake','croissant','donut']},
       {icon:'🥤', x:915, y:190, items:['milk','juice','shake']}, {icon:'🍦', x:950, y:290, items:['icecream','cookie']}, {icon:'🛎️', x:515, y:345, bell:true}],
@@ -1033,7 +1035,7 @@ function draw(now){
   for (const p of place.props) if (!FLAT[p.t]) list.push({prop:p, y:p.y});
   if (place.occSprites) for (const o of place.occSprites) list.push({occ:o, y:o.base});
   for (const it of items.values()) list.push({item:it, y:itemDepth(it)});
-  const seatedAt = (p, isMe) => { const st = seatOf(p); return st ? {p, x:st.x, y:st.y + 36*csf(), key:st.y + st.dz, me:isMe} : null; };
+  const seatedAt = (p, isMe) => { const st = seatOf(p); return st ? {p, x:st.x, y:st.y + 24*csf(), key:st.y + st.dz, me:isMe} : null; };
   for (const p of peers.values()) list.push(seatedAt(p, false) || {p, x:p.dx, y:p.dy, me:false});
   list.push(seatedAt(me, true) || {p:me, x:me.x, y:me.y, me:true});
   list.sort((a,b) => (a.key != null ? a.key : a.y) - (b.key != null ? b.key : b.y));
@@ -1077,9 +1079,8 @@ function drawAvatar(a, now){
     p.handPos = {x:seat.x + 4*S, y:seat.y - 4*S, sz:8.5*S}; cx.globalAlpha = 1; return;
   }
   if (seat) {
-    // sitting: only the top half shows above the seat
-    cx.save(); cx.beginPath(); cx.rect(a.x - 14*S, a.y - 34*S - hop, 28*S, (seat.y + 3*S) - (a.y - 34*S - hop)); cx.clip();
-    drawSprite(cx, p.char|0, 0, a.x, a.y + 2 - bob, S, flip); cx.restore();
+    // sitting pose: lap on the seat, knees bent, legs hanging down
+    drawSprite(cx, p.char|0, 3, a.x, a.y + 2 - bob, S, flip);
   } else if (wet) {
     const wl = a.y - 30*f + Math.sin(now/500 + a.x)*2;
     cx.save(); cx.beginPath(); cx.rect(a.x-60*f, a.y-140*f, 120*f, wl - (a.y-140*f)); cx.clip();
